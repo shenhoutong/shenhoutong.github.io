@@ -629,7 +629,7 @@ html[data-scale="1.2"] .row .body, html[data-scale="1.4"] .row .body { padding-r
 window.CONTENT = (function () {
   const VERIFIED_ON = '2026-10-11 至 2026-10-29';
   // 工具版本（回報錯誤時自動帶入） Tool version, pre-filled in feedback reports
-  const APP_VERSION = 'v3.18';
+  const APP_VERSION = 'v3.19';
 
   // ---- 回報錯誤的 Google 表單 Feedback Google Form ----
   // url：表單網址（docs.google.com/forms/.../viewform）。空的就不顯示回報連結。
@@ -693,6 +693,10 @@ window.CONTENT = (function () {
     bliNpNews: ['勞保局：國保被保險人死亡，家屬可請領國保給付', 'https://www.bli.gov.tw/0105823.html', '2022-02-25'],
     bliFarmer: ['勞保局：農保喪葬津貼', 'https://www.bli.gov.tw/0006759.html', '2026-07-20'],
     bliOldFarmer: ['勞保局：老農津貼問答', 'https://www.bli.gov.tw/0017563.html', '2026-01-21'],
+    // v3.19（2026-12-22 查證）新增的來源 Sources added in v3.19 (verified 2026-12-22)
+    bliOldFarmerRule: ['勞保局：老農津貼申請業務（過世後 30 日內向農會、漁會申報）', 'https://www.bli.gov.tw/0019439.html', '2026-06-18 更新'],
+    bliOldFarmerUp: ['勞保局：老農津貼調增至 1 萬元，2026 年 7 月到 11 月的差額 12 月 28 日起入帳', 'https://www.bli.gov.tw/0110467.html', '2026-12-17 更新'],
+    bliOldFarmerUpQA: ['勞保局：請領人在 2026 年 7 月到 12 月間過世，還能領差額嗎？要怎麼領？', 'https://www.bli.gov.tw/0110426.html', '2026-12-17 更新'],
     botGei: ['臺灣銀行：公保服務', 'https://www.bot.com.tw/tw/policy-business/government-employees-insurance-service', '頁面無更新日期'],
     mndIns: ['軍人保險條例（國防部）', 'https://www.mnd.gov.tw/File/33947', '2019-05-22 修正版'],
     // v3.8.3（2026-10-18 查證）新增的來源 Sources added in v3.8.3 (verified 2026-10-18)
@@ -873,6 +877,20 @@ window.CONTENT = (function () {
   const LATE_COURT = '這個期限從「知道自己是繼承人」的那天開始算，是不是還來得及，要看您是什麼時候知道的。請馬上打電話問過世者住所地的地方法院，或請教律師，不要再等。';
   // 匯出（傳給家人、列印、PDF）時接在「已超過期限」後面的簡短說明 Short remedy shown after "overdue" in exports
   const LATE_COURT_SHORT = '期限是從知道自己是繼承人時開始算，可能還來得及，請馬上打電話問法院';
+  // v3.19：老農津貼 2026 年 7 月起調高，2026 年 7～12 月過世的，家屬也可以領差額（勞保局 2026-12-17）
+  // Old-farmer allowance raised from July 2026; families of those who died Jul-Dec 2026 can claim the difference
+  const oldFarmerUp = (c) => {
+    const d = c.a.date, n = d ? d.y * 10000 + d.m * 100 + d.d : 0;
+    return c.hasOrUnsure('flags', 'oldfarmer') && n >= 20260701 && n <= 20261231;
+  };
+  const OLDFARMER_UP = '老農津貼從 2026 年 7 月起每月調高 1,890 元（領半額的調高 945 元）。從 7 月到過世那個月的差額，家屬也可以領；勞保局會主動匯款，不用先申請。';
+  const OLDFARMER_UP_HOW = [
+    '勞保局從 2026 年 12 月 28 日起，會先把差額匯到過世者原本的帳戶。',
+    '家屬以前領過世那個月的津貼時，如果交過「共同委任及切結書」，差額會直接匯給當時代表申請的人，不用再填一次。',
+    '過世者的帳戶已經結清、匯不進去的：勞保局會另外請法定繼承人填「共同委任及切結書」，附上身分證明文件和存摺影本，寄回勞保局。'
+  ];
+  const OLDFARMER_REPORT = '請在過世後 30 天內，帶死亡相關證明，向過世者所屬的農會或漁會申報';
+  const OLDFARMER_REPORT_WHY = '老農津貼算到過世那個月為止，多領的要繳還。';
   const LATE_CLAIM_SHORT = '超過期限可能就不能領了，請盡快問還能不能申請';
   const START_COURT = '上面的日期是用過世日期估算的。如果您比較晚才知道自己是繼承人（例如繼承順序在您前面的家人都拋棄了），期限會從您知道的時候開始算。';
 
@@ -2532,14 +2550,17 @@ window.CONTENT = (function () {
       },
       deadline: (c) => c.hasOrUnsure('ins', 'farmer')
         ? { type: 'months', n: 60, law: c.hasOrUnsure('flags', 'oldfarmer') ? '農保喪葬津貼：過世日起 5 年內；老農津貼沒領到的部分：官方沒有寫期限。' : '農保喪葬津貼：過世日起 5 年內。', late: LATE_BLI(5).replace('可能已經超過', '農保喪葬津貼可能已經超過') + (c.hasOrUnsure('flags', 'oldfarmer') ? '老農津貼沒領到的部分，官方沒有寫期限，也請一起問。' : ''), lateShort: LATE_CLAIM_SHORT }
-        : { type: 'none', text: '官方沒有寫期限' },
+        : { type: 'none', text: '過世後 30 天內要先申報；申請沒有寫期限' },
       why: (c) => [
         c.hasOrUnsure('ins', 'farmer') ? '過世時有農保：付喪葬費的人可以領 15 個月投保金額的喪葬津貼（限 1 人請領）。' : null,
         c.hasOrUnsure('flags', 'oldfarmer') ? '過世者在領老農津貼：還沒領到的金額，可以由法定繼承人（法律規定可以繼承遺產的家人）附切結書申請；繼承人 2 人以上時，用「共同委任及切結書」，由 1 人代表申請。' : null,
-        c.hasOrUnsure('flags', 'oldfarmer') && !c.hasOrUnsure('ins', 'farmer') ? '過世者如果也有農保，還可以申請農保的喪葬津貼；不確定有沒有，請問過世者投保過的農會。' : null
+        c.hasOrUnsure('flags', 'oldfarmer') && !c.hasOrUnsure('ins', 'farmer') ? '過世者如果也有農保，還可以申請農保的喪葬津貼；不確定有沒有，請問過世者投保過的農會。' : null,
+        c.hasOrUnsure('flags', 'oldfarmer') ? OLDFARMER_REPORT_WHY : null,
+        ...(oldFarmerUp(c) ? [OLDFARMER_UP, ...OLDFARMER_UP_HOW] : [])
       ],
       where: (c) => [
         c.hasOrUnsure('ins', 'farmer') ? '農保喪葬津貼：過世者投保的農會櫃檯；或先辦好死亡登記，再用自然人憑證（上網辦政府業務用的電子憑證卡）等上網申請（申請後麻煩您打電話向農會確認）。' : null,
+        c.hasOrUnsure('flags', 'oldfarmer') ? '有領老農津貼的：' + OLDFARMER_REPORT + '。' : null,
         c.hasOrUnsure('flags', 'oldfarmer') ? '老農津貼：自己郵寄到勞保局，或請農會幫忙寄。' : null
       ],
       bring: (c) => [
@@ -2572,6 +2593,7 @@ window.CONTENT = (function () {
             ], more: [
               '沒有付喪葬費的證明時：申請人是配偶或二親等以內的親屬（例如父母、子女、兄弟姊妹、祖父母、孫子女），可以改附切結書和親屬關係證明。但好幾個人都要申請、又談不攏時，不能這樣辦'
             ] } : null,
+            o && !f ? { h: OLDFARMER_REPORT, pTop: true, p: OLDFARMER_REPORT_WHY } : null,
             o ? { h: '老農津貼沒領到的部分：自己郵寄到勞保局，或請農會幫忙寄', pTop: true, p: '要寄的東西：', ul: [
               '切結書（或「共同委任及切結書」，可以在勞保局網站下載）'
             ] } : null
@@ -2586,13 +2608,18 @@ window.CONTENT = (function () {
             o ? (f
               ? '過世者在領老農津貼：還沒領到的金額，可以由法定繼承人（法律規定可以繼承遺產的家人）附切結書申請；繼承人 2 人以上時，用「共同委任及切結書」，由 1 人代表申請。'
               : '老農津貼要附切結書；繼承人 2 人以上時，用「共同委任及切結書」，由 1 人代表申請。') : null,
+            o && f ? '有領老農津貼的：' + OLDFARMER_REPORT + '。' + OLDFARMER_REPORT_WHY : null,
+            oldFarmerUp(c) ? OLDFARMER_UP : null,
             o && !f ? '過世者如果也有農保，還可以申請農保的喪葬津貼；不確定有沒有，請問過世者投保過的農會。' : null
           ];
         },
-        moreHint: (c) => (c.hasOrUnsure('ins', 'farmer') ? '期限、電話、官方說明' : '電話、官方說明'),
-        more: () => ['deadline']
+        moreHint: (c) => (oldFarmerUp(c) ? '調高的差額怎麼領、' : '') + (c.hasOrUnsure('ins', 'farmer') ? '期限、電話、官方說明' : '電話、官方說明'),
+        more: (c) => [
+          oldFarmerUp(c) ? { h: '老農津貼調高的差額怎麼領', body: [{ ul: OLDFARMER_UP_HOW }] } : null,
+          'deadline'
+        ]
       },
-      sources: ['bliFarmer', 'bliOldFarmer']
+      sources: ['bliFarmer', 'bliOldFarmer', 'bliOldFarmerRule', 'bliOldFarmerUp', 'bliOldFarmerUpQA']
     },
     {
       // 公務人員退休資遣撫卹法第 43、45、48、73 條；施行細則第 48、51、95、106 條；行政程序法第 131 條
