@@ -629,7 +629,7 @@ html[data-scale="1.2"] .row .body, html[data-scale="1.4"] .row .body { padding-r
 window.CONTENT = (function () {
   const VERIFIED_ON = '2026-10-11 至 2026-10-29';
   // 工具版本（回報錯誤時自動帶入） Tool version, pre-filled in feedback reports
-  const APP_VERSION = 'v3.19';
+  const APP_VERSION = 'v3.20';
 
   // ---- 回報錯誤的 Google 表單 Feedback Google Form ----
   // url：表單網址（docs.google.com/forms/.../viewform）。空的就不顯示回報連結。
@@ -697,6 +697,11 @@ window.CONTENT = (function () {
     bliOldFarmerRule: ['勞保局：老農津貼申請業務（過世後 30 日內向農會、漁會申報）', 'https://www.bli.gov.tw/0019439.html', '2026-06-18 更新'],
     bliOldFarmerUp: ['勞保局：老農津貼調增至 1 萬元，2026 年 7 月到 11 月的差額 12 月 28 日起入帳', 'https://www.bli.gov.tw/0110467.html', '2026-12-17 更新'],
     bliOldFarmerUpQA: ['勞保局：請領人在 2026 年 7 月到 12 月間過世，還能領差額嗎？要怎麼領？', 'https://www.bli.gov.tw/0110426.html', '2026-12-17 更新'],
+    // v3.20（2026-12-22 查證）新增的來源 Sources added in v3.20 (verified 2026-12-22)
+    etax3119: ['財政部稅務入口網：如何查詢過世者的金融遺產（第 3119 題，上網申請可以用的證件）', 'https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/estate-tax/filing/gZ0BVYw', '2026-11-27 更新'],
+    pcdRenounce: ['新北地院：聲明拋棄繼承要附哪些文件（印鑑證明）', 'https://pcd.judicial.gov.tw/tw/cp-437-2146-145e1-161.html', '2026-12-22 查閱'],
+    sldRenounce: ['士林地院：聲請拋棄繼承說明（印鑑證明）', 'https://sld.judicial.gov.tw/tw/dl-29749-e25e9d192d214ea09a049b93e6f29f49.html', '2025-02-11 更新'],
+    uldRenounce: ['雲林地院：辦理拋棄繼承要準備什麼文件（印鑑證明）', 'https://uld.judicial.gov.tw/tw/cp-8136-303423-ac713-241.html', '2026-12-22 查閱'],
     botGei: ['臺灣銀行：公保服務', 'https://www.bot.com.tw/tw/policy-business/government-employees-insurance-service', '頁面無更新日期'],
     mndIns: ['軍人保險條例（國防部）', 'https://www.mnd.gov.tw/File/33947', '2019-05-22 修正版'],
     // v3.8.3（2026-10-18 查證）新增的來源 Sources added in v3.8.3 (verified 2026-10-18)
@@ -891,6 +896,11 @@ window.CONTENT = (function () {
   ];
   const OLDFARMER_REPORT = '請在過世後 30 天內，帶死亡相關證明，向過世者所屬的農會或漁會申報';
   const OLDFARMER_REPORT_WHY = '老農津貼算到過世那個月為止，多領的要繳還。';
+  // v3.20：上網申請金融遺產查詢、拋棄繼承的印鑑證明 Online application; seal certificate for renouncing
+  const FIN_ONLINE = '也可以在財政部稅務入口網上網申請。用這些都可以：自然人憑證（上網辦政府業務用的電子憑證卡）、已經註冊網路服務的健保卡、行動自然人憑證（手機版的自然人憑證）、行動電話認證（用手機門號確認是本人）。沒有或不會用的話，到櫃檯辦就好。';
+  const FIN_ONLINE_DOCS = '上網申請時，要附的文件請一起上傳；沒有上傳的話，要在申請的隔天起 3 天內，用掛號寄到或送到過世者戶籍地的國稅局。';
+  const RENOUNCE_SEAL = '有些法院還要「印鑑證明」（戶政事務所開的，證明印章是本人登記過的），例如新北、士林、雲林地方法院。請先打電話問法院要不要附，免得多跑一趟';
+  const RENOUNCE_FEE_ASK = '好幾個人一起拋棄的話，聲請費要繳一份還是每個人各繳，也請一起問。';
   const LATE_CLAIM_SHORT = '超過期限可能就不能領了，請盡快問還能不能申請';
   const START_COURT = '上面的日期是用過世日期估算的。如果您比較晚才知道自己是繼承人（例如繼承順序在您前面的家人都拋棄了），期限會從您知道的時候開始算。';
 
@@ -1385,7 +1395,8 @@ window.CONTENT = (function () {
       ],
       where: () => [
         '國稅局（包括分局、稽徵所、服務處）或直轄市稅捐處的櫃檯。',
-        '也可以用自然人憑證（上網辦政府業務用的電子憑證卡）上網申請（沒有或不會用的話，到櫃檯辦就好）。',
+        FIN_ONLINE,
+        FIN_ONLINE_DOCS,
         '不是在戶政事務所辦。',
         '可以申請的人：還沒拋棄繼承的繼承人、遺囑執行人或遺產管理人。所以想拋棄繼承的人，請在拋棄之前先申請。'
       ],
@@ -1408,7 +1419,7 @@ window.CONTENT = (function () {
       // On-screen detail page (v3.8+): the same facts as the fields above, rearranged. Update both; tests check they match.
       brief: {
         steps: () => [
-          { h: '請到國稅局的櫃檯申請「金融遺產查詢」', p: '國稅局的分局、稽徵所、服務處，或直轄市稅捐處的櫃檯都可以。不是在戶政事務所辦。' },
+          { h: '請到國稅局的櫃檯申請「金融遺產查詢」，也可以上網申請', p: '國稅局的分局、稽徵所、服務處，或直轄市稅捐處的櫃檯都可以。不是在戶政事務所辦。' },
           { h: '請帶這些東西去', ul: [
             '申請人的身分證正本',
             '關係證明：配偶，或子女等第一順序繼承人，帶身分證或相關證明；其他繼承人，帶自己簽名或蓋章的繼承系統表（列出有哪些繼承人、彼此是什麼關係的表）'
@@ -1432,12 +1443,12 @@ window.CONTENT = (function () {
         moreHint: '一次查哪些、上網申請、建議的時間、電話、官方說明',
         more: () => [
           { h: '一次查哪些', body: ['用「金融遺產查詢」，一次查 12 類：存款、基金、上市、上櫃和興櫃的股票等有價證券、短期票券、人身保險、期貨、保管箱、金融機構的貸款和信用卡債務、電子支付帳戶、記名式儲值卡、投資理財帳戶、信用合作社社員股金。', '查到的結果只供申報遺產稅參考；過世者如果還有其他財產，也要申報。'] },
-          { h: '上網申請', body: ['也可以用自然人憑證（上網辦政府業務用的電子憑證卡）上網申請（沒有或不會用的話，到櫃檯辦就好）。'] },
+          { h: '上網申請', body: [FIN_ONLINE, FIN_ONLINE_DOCS] },
           'deadline'
         ],
         deadlineTitle: '建議的時間'
       },
-      sources: ['finSearch', 'finProc', 'ntbkCredit', 'taxTrial', 'etaxFlow']
+      sources: ['finSearch', 'etax3119', 'finProc', 'ntbkCredit', 'taxTrial', 'etaxFlow']
     },
     {
       id: 'life-ins', group: 'm3', show: () => true,
@@ -1532,12 +1543,12 @@ window.CONTENT = (function () {
       bring: () => [
         '聲請狀',
         '過世者的除戶謄本（上面有死亡紀錄的戶籍謄本）、死亡證明書',
-        '戶籍謄本（到戶政事務所申請的戶口資料證明），每一位要拋棄繼承的人都要附',
+        '戶籍謄本（到戶政事務所申請的戶口資料證明），每一位要拋棄繼承的人都要附', RENOUNCE_SEAL,
         '繼承系統表（列出有哪些繼承人、彼此是什麼關係的表）',
         '已經通知「因為您拋棄而變成繼承人的人」的證明（例如通知書、存證信函、收據）',
         '其他法院要求的文件'
       ],
-      notes: () => ['聲請費：1,500 元（2025 年 1 月 1 日起，原本的 1,000 元依規定加收一半，司法院公告）。有些舊資料還寫 1,000 元，送件前可以先打電話問法院確認。', '法院如果寄通知，要您補繳費用或補文件，請一定要在通知寫的期限內補好；沒補好，聲請會被駁回（法院不准您的申請）。', '不確定要不要拋棄，建議先請教律師，或打電話問過世者住所地的地方法院。'],
+      notes: () => ['聲請費：1,500 元（2025 年 1 月 1 日起，原本的 1,000 元依規定加收一半，司法院公告）。有些舊資料還寫 1,000 元，送件前可以先打電話問法院確認。', RENOUNCE_FEE_ASK, '法院如果寄通知，要您補繳費用或補文件，請一定要在通知寫的期限內補好；沒補好，聲請會被駁回（法院不准您的申請）。', '不確定要不要拋棄，建議先請教律師，或打電話問過世者住所地的地方法院。'],
       together: { ids: ['inventory', 'fin-search'], text: '相關的事' },
       // 畫面上的詳細頁（v3.8 起）：和上面的欄位是同一批事實，只是重新排。改內容時兩邊都要改（自動測試會檢查兩邊的數字、期限、條件一致）。
       // On-screen detail page (v3.8+): the same facts as the fields above, rearranged. Update both; tests check they match.
@@ -1553,13 +1564,14 @@ window.CONTENT = (function () {
           ] },
           { h: '請在期限內，把聲請狀和文件送到過世者住所地的地方法院，並繳聲請費 1,500 元', p: [
             '期限：從知道自己是繼承人的那天起 3 個月內（民法第 1174 條）。',
-            '有些舊資料還寫 1,000 元，送件前可以先打電話問法院確認。'
+            '有些舊資料還寫 1,000 元，送件前可以先打電話問法院確認。',
+            RENOUNCE_FEE_ASK
           ], afterTop: true, after: [
             '住所地一般看戶籍地。過世者的戶籍在高雄市的話，是送到「臺灣高雄少年及家事法院」。法院的轄區不一定和縣市一樣，不確定的話，麻煩您先打電話到附近的地方法院問。'
           ], ul: [
             '聲請狀（向法院申請用的文件，可以從司法院網站或各法院拿到）',
             '過世者的除戶謄本（上面有死亡紀錄的戶籍謄本）、死亡證明書',
-            '戶籍謄本（到戶政事務所申請的戶口資料證明），每一位要拋棄繼承的人都要附',
+            '戶籍謄本（到戶政事務所申請的戶口資料證明），每一位要拋棄繼承的人都要附', RENOUNCE_SEAL,
             '繼承系統表（列出有哪些繼承人、彼此是什麼關係的表）',
             '已經通知「因為您拋棄而變成繼承人的人」的證明（例如通知書、存證信函、收據）',
             '其他法院要求的文件'
@@ -1595,7 +1607,7 @@ window.CONTENT = (function () {
           'deadline'
         ]
       },
-      sources: ['judRenounce', 'judFamilyCourt', 'civil1174', 'gazette', 'clevRuling', 'pcdvRuling', 'judFee', 'feeTydv', 'finSearch', 'ntbcaFile']
+      sources: ['judRenounce', 'pcdRenounce', 'sldRenounce', 'uldRenounce', 'judFamilyCourt', 'civil1174', 'gazette', 'clevRuling', 'pcdvRuling', 'judFee', 'feeTydv', 'finSearch', 'ntbcaFile']
     },
     {
       id: 'inventory', group: 'm3', show: (c) => c.debtRisk,
@@ -3360,6 +3372,9 @@ window.CONTENT = (function () {
           if (cur.length) state.answers[q.id] = cur; else delete state.answers[q.id];
           save();
           buttons.forEach((bb) => bb.setAttribute('aria-checked', String(isOn(bb.dataset.value))));
+          // v3.20：選「都沒有」就沒有別的要選了，和單選題一樣自動到下一題；中間又改選別的，或已經換頁，就不動
+          // v3.20: "none" ends the question, so advance like single choice, unless the answer or the page changed meanwhile
+          if (exclusive.includes(k) && isOn(k)) setTimeout(() => { if (isOn(k) && location.hash === '#/q/' + q.id) next(); }, 260);
         } else {
           state.answers[q.id] = k;
           save();
@@ -3420,18 +3435,31 @@ window.CONTENT = (function () {
       if (keep && +keep <= last) sd.value = keep;
     }
     fillDays();
-    sy.addEventListener('change', () => { errBox.hidden = true; fillDays(); });
-    sm.addEventListener('change', () => { errBox.hidden = true; fillDays(); });
+    // v3.20：年份預設今年。年初選去年年底的月份（比現在晚 6 個月以上，例如 1 月選 12 月）時，先幫忙選去年，並寫出來；自己選過年份就不動
+    // v3.20: the year defaults to this year. Early in the year, a month 6+ months ahead means last year: select it and say so,
+    // unless the user has set the year
+    let yearSet = !!cur.y;
+    const yearNote = h('p', { class: 'q-hint', id: 'year-note', role: 'status', style: 'margin-top:14px', hidden: true });
+    function autoYear() {
+      if (yearSet) return;
+      const lastYear = !!sm.value && +sm.value - t.m >= 6;
+      sy.value = String(lastYear ? t.y - 1 : t.y);
+      yearNote.textContent = lastYear ? `今年 ${sm.value} 月還沒到，所以先幫您選 ${t.y - 1} 年。不對的話，請改上面的「年」。` : '';
+      yearNote.hidden = !lastYear;
+    }
+    sy.addEventListener('change', () => { errBox.hidden = true; yearSet = true; yearNote.hidden = true; fillDays(); });
+    sm.addEventListener('change', () => { errBox.hidden = true; autoYear(); fillDays(); });
     sd.addEventListener('change', () => { errBox.hidden = true; });
 
     return h('div', null,
       h('div', { class: 'date-grid', role: 'group', 'aria-label': '過世日期' }, fy, fm, fd),
+      yearNote,
       h('div', { class: 'q-actions' },
         h('button', { type: 'button', class: 'btn btn-primary', onclick: () => {
           const o = { y: +sy.value, m: +sm.value, d: +sd.value };
           if (!sy.value || !sm.value || !sd.value) return showErr('請選好年、月、日。');
           if (!D.valid(o)) return showErr('這個日期不存在，請再確認一次。');
-          if (D.cmp(o, D.today()) > 0) return showErr('日期好像填錯了：這一天還沒到。請再確認一次。');
+          if (D.cmp(o, D.today()) > 0) return showErr(`日期好像填錯了：這一天還沒到。請再確認一次；如果是去年，請把「年」改成 ${t.y - 1} 年。`);
           state.answers.date = o;
           save();
           next();
@@ -3588,7 +3616,7 @@ window.CONTENT = (function () {
         h('p', null, '這幾項要家人生前有那一種保險或年金，才需要辦。不知道有沒有的話，麻煩您先問：'),
         h('ul', null, how.map((t) => h('li', null, t))),
         keys.length ? h('div', { class: 'ub-phones' }, phoneList(keys)) : null,
-        h('p', { class: 'small muted' }, '查到有的，可以回去修改第 6 題，清單就只會留下有的；確定沒有的，請直接打勾。'),
+        h('p', { class: 'small muted' }, '查到有的，可以回去', h('a', { href: '#/q/ins' }, '修改第 6 題'), '，清單就只會留下有的；確定沒有的，請直接打勾。'),
         h('div', { class: 'ub-rows' }, rows.map((r) => rowNode(r)))));
     box.addEventListener('toggle', () => { groupOpen['unsure-ins'] = box.open; });
     return box;
